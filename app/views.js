@@ -13,33 +13,42 @@ const verdict = (d) => {
   return { label: 'ROUTINE', cls: 'routine' };
 };
 const day = (iso) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
+const shortDay = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const initials = (s) => s.split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+const THEMES = ['ocean', 'indigo', 'pine', 'amber'];
+const themeFor = (s) => THEMES[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % THEMES.length];
 const perLabel = (d) => (d.per ? ` /${d.per}` : '');
 const save = (d) => money(d, d.was - d.price);
 
 export function dealCard(d) {
   const v = verdict(d);
-  return `<article class="card">
-  <div class="badge" aria-hidden="true">${escape(initials(d.store))}</div>
-  <div class="card-body">
-    <div class="card-top">
-      <h2><a href="#/deal/${encodeURIComponent(d.id)}">${escape(d.title)}</a></h2>
-      <span class="verdict ${v.cls}">${v.label}</span>
+  const p = percentOff(d);
+  return `<article class="card theme-${themeFor(d.store)}">
+  <div class="card-top">
+    <div class="brand-group">
+      <span class="badge" aria-hidden="true">${escape(initials(d.store))}</span>
+      <div class="brand-text">
+        <div class="brand-row1"><span class="vendor-name">${escape(d.store)}</span></div>
+        <div class="brand-row2"><span class="region-text">${escape(d.category)}</span><span class="meta-dot">·</span><span class="route-badge">Checked ${escape(shortDay(d.checked))}</span></div>
+      </div>
     </div>
-    <p class="tagline">${escape(d.blurb)}</p>
-    <dl class="specs">
-      <div><dt>Store</dt><dd>${escape(d.store)}</dd></div>
-      <div><dt>Category</dt><dd>${escape(d.category)}</dd></div>
-      <div><dt>Checked</dt><dd>${day(d.checked)}</dd></div>
-    </dl>
-    <p class="price-row">
-      <span class="price">${money(d, d.price)}${perLabel(d)}</span>
-      <s class="was">${money(d, d.was)}${perLabel(d)}</s>
-      <span class="off">-${percentOff(d)}%</span>
-      <span class="save">save ${save(d)}</span>
-    </p>
-    <p class="cta"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener">View deal at ${escape(d.store)} &rarr;</a>
-    <span class="source">Read in: ${escape(d.source)}</span></p>
+    <span class="verdict ${v.cls}"><i class="dot" aria-hidden="true"></i>${v.label}</span>
+  </div>
+  <div class="title-wrap"><h2><a href="#/deal/${encodeURIComponent(d.id)}">${escape(d.title)}</a></h2></div>
+  <p class="tagline">${escape(d.blurb)}</p>
+  <div class="spec-strip tabular">
+    <div class="spec-pill"><strong class="spec-val">-${p}%</strong><span class="spec-label">discount</span></div>
+    <div class="spec-pill"><strong class="spec-val">save ${save(d)}</strong><span class="spec-label">you save</span></div>
+    <div class="spec-pill"><strong class="spec-val">${escape(d.store)}</strong><span class="spec-label">store</span></div>
+    <div class="spec-pill"><strong class="spec-val">${escape(shortDay(d.checked))}</strong><span class="spec-label">checked</span></div>
+  </div>
+  <div class="card-foot">
+    <div class="price-group">
+      <div class="price-main tabular"><span class="price-num">${money(d, d.price)}</span>${d.per ? `<span class="price-unit">/${escape(d.per)}</span>` : ''}<span class="off-tag">-${p}%</span></div>
+      <div class="price-sub"><s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">save ${save(d)}</span></div>
+    </div>
+    <div class="action-group"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener"><span>View deal at ${escape(d.store)}</span><span class="chev" aria-hidden="true">›</span></a>
+    <span class="source">Read in: ${escape(d.source)}</span></div>
   </div>
 </article>`;
 }
@@ -91,30 +100,34 @@ export function dealPage(d, siblings) {
         : `At ${percentOff(d)}% off, this is a routine sale: a genuine discount, but the kind this product sees often.`;
   const same = siblings.filter((x) => x.category === d.category && x.id !== d.id).slice(0, 3);
   return `<p class="back"><a href="#/">&larr; All deals</a></p>
-<article class="card detail">
-  <div class="badge big" aria-hidden="true">${escape(initials(d.store))}</div>
-  <div class="card-body">
-    <div class="card-top">
-      <h1>${escape(d.title)}</h1>
-      <span class="verdict ${v.cls}">${v.label}</span>
+<article class="card detail theme-${themeFor(d.store)}">
+  <div class="card-top">
+    <div class="brand-group">
+      <span class="badge big" aria-hidden="true">${escape(initials(d.store))}</span>
+      <div class="brand-text">
+        <div class="brand-row1"><span class="vendor-name">${escape(d.store)}</span></div>
+        <div class="brand-row2"><span class="region-text">${escape(d.category)}</span><span class="meta-dot">·</span><span class="route-badge">Checked ${escape(shortDay(d.checked))}</span></div>
+      </div>
     </div>
-    <p class="tagline">${escape(d.blurb)}</p>
-    <dl class="specs">
-      <div><dt>Store</dt><dd>${escape(d.store)}</dd></div>
-      <div><dt>Category</dt><dd>${escape(d.category)}</dd></div>
-      <div><dt>Checked</dt><dd>${day(d.checked)}</dd></div>
-      <div><dt>Read in</dt><dd>${escape(d.source)}</dd></div>
-    </dl>
-    <p class="price-row big">
-      <span class="price">${money(d, d.price)}${perLabel(d)}</span>
-      <s class="was">${money(d, d.was)}${perLabel(d)}</s>
-      <span class="off">-${percentOff(d)}%</span>
-      <span class="save">you save ${save(d)}</span>
-    </p>
-    ${d.condition ? `<p class="condition">Condition: ${escape(d.condition)}</p>` : ''}
-    <p class="why"><strong>Is it really a deal?</strong> ${why}</p>
-    <p class="cta"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener">Buy it at ${escape(d.store)} &rarr;</a></p>
+    <span class="verdict ${v.cls}"><i class="dot" aria-hidden="true"></i>${v.label}</span>
   </div>
+  <div class="title-wrap"><h1>${escape(d.title)}</h1></div>
+  <p class="tagline">${escape(d.blurb)}</p>
+  <div class="spec-strip tabular">
+    <div class="spec-pill"><strong class="spec-val">-${percentOff(d)}%</strong><span class="spec-label">discount</span></div>
+    <div class="spec-pill"><strong class="spec-val">save ${save(d)}</strong><span class="spec-label">you save</span></div>
+    <div class="spec-pill"><strong class="spec-val">${escape(d.store)}</strong><span class="spec-label">store</span></div>
+    <div class="spec-pill"><strong class="spec-val">${escape(shortDay(d.checked))}</strong><span class="spec-label">checked</span></div>
+  </div>
+  <div class="card-foot">
+    <div class="price-group">
+      <div class="price-main big tabular"><span class="price-num">${money(d, d.price)}</span>${d.per ? `<span class="price-unit">/${escape(d.per)}</span>` : ''}<span class="off-tag">-${percentOff(d)}%</span></div>
+      <div class="price-sub"><s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">you save ${save(d)}</span><span>Read in: ${escape(d.source)}</span></div>
+    </div>
+    <div class="action-group"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener"><span>Buy it at ${escape(d.store)}</span><span class="chev" aria-hidden="true">›</span></a></div>
+  </div>
+  ${d.condition ? `<p class="condition">Condition: ${escape(d.condition)}</p>` : ''}
+  <p class="why"><strong>Is it really a deal?</strong> ${why}</p>
 </article>
 ${same.length ? `<section class="siblings"><h2>More in ${escape(d.category)}</h2><div class="cards">${same.map(dealCard).join('')}</div></section>` : ''}`;
 }
