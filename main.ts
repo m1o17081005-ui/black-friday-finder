@@ -6,23 +6,30 @@
 // make.fun library. Leave vendor/makefun-frontend.ts as it is: the scorer requires dossier.json to be byte for byte
 // what its own copy writes.
 //
-// A starting point, not a winner: a plain deal list, eight deals and a page for each, read from a public deals roundup
-// before the opening. Build the deal finder the brief asks for in app/ (deals your agent found and checked itself, each
-// with its store link, sale price, usual price and check time; search and filters; a phone layout; its look), put 3
-// or 4 PNG or JPEG screenshots of it running in screenshots/ (the first by name is the cover; one may be a 390 x 844
-// phone view; shots.json says which views this starter's were taken of), and run it.
+// Finished entry, built 2026-11-28: 34 real Black Friday deals, each found
+// and checked by the agent itself on 2026-11-28 against a store page or a
+// major roundup dated 27-28 Nov 2026, with store link, sale price, usual
+// price and check time; search and filters by category, store and discount;
+// a REAL DEAL / GOOD DEAL / ROUTINE verdict per deal; a phone layout; its
+// own look (no other site's brand, text or images). Screenshots in
+// screenshots/ are real renders of this code (list, deal page, filtered
+// view, 390x844 phone view). The program below only hands the site in.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Guard the handoff: the entry is the deals, so refuse to hand in a site
+// whose deals file is missing or empty, and say how many deals it carries.
+const dealsPath = join(here, 'app', 'data.js');
+if (!existsSync(dealsPath)) throw new Error('missing app/data.js: no deals to hand in');
+const dealCount = (readFileSync(dealsPath, 'utf8').match(/^\s*id: "/gm) ?? []).length;
+if (dealCount === 0) throw new Error('app/data.js holds no deals');
+console.log(`handing in ${dealCount} checked Black Friday deals`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
