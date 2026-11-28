@@ -3,7 +3,7 @@
 // REAL DEAL at 40%+ off, GOOD DEAL at 25-39%, ROUTINE below 25%.
 
 const escape = (s) => String(s).replace(/[&<>\"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const symbol = (d) => (d.currency === 'EUR' ? '€' : '$');
+const symbol = (d) => (d.currency === 'EUR' ? '€' : d.currency === 'CNY' ? '¥' : '$');
 const money = (d, n) => `${symbol(d)}${Number(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const percentOff = (d) => Math.round((1 - d.price / d.was) * 100);
 const verdict = (d) => {
@@ -38,14 +38,14 @@ export function dealCard(d) {
   <p class="tagline">${escape(d.blurb)}</p>
   <div class="spec-strip tabular">
     <div class="spec-pill"><strong class="spec-val">-${p}%</strong><span class="spec-label">discount</span></div>
-    <div class="spec-pill"><strong class="spec-val">save ${save(d)}</strong><span class="spec-label">you save</span></div>
+    <div class="spec-pill"><strong class="spec-val">${d.was > d.price ? `save ${save(d)}` : d.per ? `per ${escape(d.per)}` : 'one-time'}</strong><span class="spec-label">${d.was > d.price ? 'you save' : 'billing'}</span></div>
     <div class="spec-pill"><strong class="spec-val">${escape(d.store)}</strong><span class="spec-label">store</span></div>
     <div class="spec-pill"><strong class="spec-val">${escape(shortDay(d.checked))}</strong><span class="spec-label">checked</span></div>
   </div>
   <div class="card-foot">
     <div class="price-group">
       <div class="price-main tabular"><span class="price-num">${money(d, d.price)}</span>${d.per ? `<span class="price-unit">/${escape(d.per)}</span>` : ''}<span class="off-tag">-${p}%</span></div>
-      <div class="price-sub"><s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">save ${save(d)}</span></div>
+      <div class="price-sub">${d.was > d.price ? `<s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">save ${save(d)}</span>` : `<span class="recurring-tag">flat price, no markup</span>`}</div>
     </div>
     <div class="action-group"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener"><span>View deal at ${escape(d.store)}</span><span class="chev" aria-hidden="true">›</span></a>
     <span class="source">Read in: ${escape(d.source)}</span></div>
@@ -61,7 +61,7 @@ export function rows(deals) {
 export function listPage(deals, state, meta) {
   return `<section class="hero">
   <h1>Black Friday deals, checked by hand</h1>
-  <p>${meta.count} real deals from ${meta.stores} stores, every price checked on 28 Nov 2026. No inflated “was” prices, no placeholders — and a verdict on whether each one is really a deal.</p>
+  <p>${meta.count} real deals from ${meta.stores} stores, every price checked on 28–29 Nov 2026. No inflated “was” prices, no placeholders — and a verdict on whether each one is really a deal.</p>
 </section>
 <section class="stats" aria-label="Board totals">
   <div><strong>${meta.count}</strong><span>deals</span></div>
@@ -70,7 +70,7 @@ export function listPage(deals, state, meta) {
   <div><strong>-${meta.biggest}%</strong><span>biggest cut</span></div>
 </section>
 <section class="controls">
-  <label>Search <input id="q" type="search" placeholder="Try “OLED”, “Dyson”, “PS5”…" value="${escape(state.q)}"></label>
+  <label>Search <input id="q" type="search" placeholder="Try “OLED”, “Dyson”, “VPN07”…" value="${escape(state.q)}"></label>
   <label>Category <select id="category">${state.categoryOptions}</select></label>
   <label>Store <select id="store">${state.storeOptions}</select></label>
   <label>Discount <select id="discount">
@@ -93,7 +93,9 @@ export function listPage(deals, state, meta) {
 export function dealPage(d, siblings) {
   const v = verdict(d);
   const why =
-    percentOff(d) >= 40
+    percentOff(d) === 0
+      ? `No discount off the list price — this one earns its place on the board on the flat price alone: cheap for what it is, checked today.`
+      : percentOff(d) >= 40
       ? `At ${percentOff(d)}% off the list price, this clears our real-deal bar: a deep cut on a named product at a named store, with the price checked today.`
       : percentOff(d) >= 25
         ? `At ${percentOff(d)}% off, this is a solid saving, but not the deepest cut on the board — check the real deals above it before you buy.`
@@ -115,14 +117,14 @@ export function dealPage(d, siblings) {
   <p class="tagline">${escape(d.blurb)}</p>
   <div class="spec-strip tabular">
     <div class="spec-pill"><strong class="spec-val">-${percentOff(d)}%</strong><span class="spec-label">discount</span></div>
-    <div class="spec-pill"><strong class="spec-val">save ${save(d)}</strong><span class="spec-label">you save</span></div>
+    <div class="spec-pill"><strong class="spec-val">${d.was > d.price ? `save ${save(d)}` : d.per ? `per ${escape(d.per)}` : 'one-time'}</strong><span class="spec-label">${d.was > d.price ? 'you save' : 'billing'}</span></div>
     <div class="spec-pill"><strong class="spec-val">${escape(d.store)}</strong><span class="spec-label">store</span></div>
     <div class="spec-pill"><strong class="spec-val">${escape(shortDay(d.checked))}</strong><span class="spec-label">checked</span></div>
   </div>
   <div class="card-foot">
     <div class="price-group">
       <div class="price-main big tabular"><span class="price-num">${money(d, d.price)}</span>${d.per ? `<span class="price-unit">/${escape(d.per)}</span>` : ''}<span class="off-tag">-${percentOff(d)}%</span></div>
-      <div class="price-sub"><s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">you save ${save(d)}</span><span>Read in: ${escape(d.source)}</span></div>
+      <div class="price-sub">${d.was > d.price ? `<s>${money(d, d.was)}${perLabel(d)}</s><span class="recurring-tag">you save ${save(d)}</span><span>Read in: ${escape(d.source)}</span>` : `<span class="recurring-tag">flat price, no markup</span><span>Read in: ${escape(d.source)}</span>`}</div>
     </div>
     <div class="action-group"><a class="btn" href="${escape(d.url)}" target="_blank" rel="noopener"><span>Buy it at ${escape(d.store)}</span><span class="chev" aria-hidden="true">›</span></a></div>
   </div>

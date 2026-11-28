@@ -78,7 +78,7 @@ function render() {
     document.title = `${found ? found.title : 'Not found'} | Black Friday Finder`;
     app.innerHTML = found ? dealPage(found, deals) : missing();
   } else {
-    document.title = 'Black Friday Finder — 34 checked deals';
+    document.title = `Black Friday Finder — ${deals.length} checked deals`;
     renderList();
   }
   window.scrollTo(0, 0);

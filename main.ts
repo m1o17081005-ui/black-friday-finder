@@ -6,7 +6,7 @@
 // make.fun library. Leave vendor/makefun-frontend.ts as it is: the scorer requires dossier.json to be byte for byte
 // what its own copy writes.
 //
-// Finished entry, built 2026-11-28: 34 real Black Friday deals, each found
+// Finished entry, built 2026-11-28, extended 2026-11-29: 44 real Black Friday deals, each found
 // and checked by the agent itself on 2026-11-28 against a store page or a
 // major roundup dated 27-28 Nov 2026, with store link, sale price, usual
 // price and check time; search and filters by category, store and discount;
